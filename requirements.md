@@ -38,6 +38,8 @@ A task has:
 - **R11 – Import.** `import PATH` reads a JSON file with a list of task objects. Each item must be a JSON object: only `title` is required (and is trimmed of leading and trailing spaces before validation); optional fields default to Section 3 values (`description`: `""`, `priority`: `"medium"`, `due_date`: `null`, `status`: `"pending"`); valid `status` values (`pending` or `completed`) are preserved; `id` in the file is ignored and a new sequential `id` is assigned; unknown extra fields are ignored; values with wrong JSON types (or breaking Section 3 rules) are rejected (`due_date` may be `null` or a valid `YYYY-MM-DD` string). Valid records are added; invalid ones are skipped and the program reports which ones and why to `stderr`. Importing is partial: one invalid record never prevents the valid ones from being imported. At the end the program prints the number of tasks imported and rejected to `stdout` and exits with code `0` (including when 0 records are imported).
 - **R12 – Damaged or missing files.** If the file to import does not exist, or if the data file (when it exists) or the file to import is not valid JSON or does not have the expected format, a clear error is shown on `stderr`, the program exits with code `1`, and no existing data is modified. When loading an existing data file, all Section 3 rules and types for every stored task, uniqueness of task `id` values, and `next_id` being strictly greater than the maximum existing task `id` (or `>= 1` when `tasks` is empty) are validated.
 
+- **R13 – Search.** `list --search TEXT` shows the tasks whose title or description contains the text, ignoring case. It is combined with the other filters with AND. An empty text is an error (exit code `1`).
+
 ## 5. Valid and invalid inputs
 
 | Field | Valid | Invalid |
@@ -64,6 +66,8 @@ A task has:
 - **A10 (R11).** Importing a file with 3 records, of which 1 has an invalid priority, imports 2, rejects 1, states which one and why on `stderr`, prints the imported and rejected counts on `stdout`, and exits with code `0`.
 - **A11 (R12).** If `data/tasks.json` contains text that is not JSON, `list` shows an error and the file is left unmodified.
 - **A12 (exit codes).** `add` without `--title` exits with code `2` and prints a usage message.
+
+- **A13 (R13).** `list --search python` shows a task titled `Study Python` and hides tasks that do not mention it.
 
 ## 7. Persistence and packaging
 A local JSON file (default `data/tasks.json`) holding `{"next_id": 1, "tasks": []}` (where `next_id` starts at `1` and each task object contains `id`, `title`, `description`, `priority`, `due_date`, and `status`, with `due_date` as `null` when absent). The path can be changed with the environment variable `TODO_DATA_FILE` (falling back to `data/tasks.json` if unset or empty), so that it can be mounted as a volume when running in Docker.

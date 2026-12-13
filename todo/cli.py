@@ -74,6 +74,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Filter tasks due on or before YYYY-MM-DD.",
     )
     list_parser.add_argument(
+        "--search",
+        default=None,
+        help="Show tasks whose title or description contains this text.",
+    )
+    list_parser.add_argument(
         "--sort",
         default=None,
         help="Sort order: id, priority, due, or status.",
@@ -162,6 +167,7 @@ def _dispatch(args: argparse.Namespace) -> None:
             priority=args.priority,
             due_by=args.due_by,
             sort_by=args.sort,
+            search=args.search,
         )
         if not tasks:
             print("No tasks.")
