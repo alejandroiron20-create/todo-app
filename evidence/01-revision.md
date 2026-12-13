@@ -106,3 +106,25 @@ He revisado requirements.md y implementation-plan.md sin crear ni modificar cód
 El agente creó pyproject.toml, que no estaba en el plan. Sirve para que pytest encuentre el paquete.
 
 Los tests se ejecutaron con Python 3.13, aunque se pide 3.12. Hay que volver a probar con 3.12 en Docker.
+
+
+Antes del commit: ¿qué pasa si export recibe como PATH el propio archivo de datos? Compruébalo con un test. Si lo sobrescribe, haz que falle con StorageError sin modificar nada y añade ese test.
+
+Tenías razón: al comprobarlo primero con el nuevo test                                                   
+  (test_export_to_data_file_itself_raises_without_modifying_store), lo sobrescribía sin lanzar StorageError
+  (reemplazando {"next_id": ..., "tasks": [...]} por una lista [...]).                                     
+                                                                                                           
+  Qué he cambiado                                                                                          
+                                                                                                           
+  • todo/storage.py:                                                                                       
+      • Añadido _is_same_path (comparación resuelta con Path.resolve(), con fallback normalizado) para     
+      detectar rutas equivalentes (relativas, con . o vía TODO_DATA_FILE).                                 
+      • save_export (con data_file propagado desde export_tasks) ahora comprueba si export_path apunta al  
+      archivo de datos y lanza StorageError (Cannot export to '...': cannot overwrite the data file) antes 
+      de tocar nada.                                                                                       
+  • tests/test_storage.py:                                                                                 
+      • Añadido test_export_to_data_file_itself_raises_without_modifying_store, que verifica tanto ruta    
+      explícita equivalente (tmp_path / "." / "tasks.json") como TODO_DATA_FILE, comprobando que lanza     
+      StorageError y deja el almacén intacto.
+
+      
