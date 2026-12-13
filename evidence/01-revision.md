@@ -127,4 +127,4 @@ Tenías razón: al comprobarlo primero con el nuevo test
       explícita equivalente (tmp_path / "." / "tasks.json") como TODO_DATA_FILE, comprobando que lanza     
       StorageError y deja el almacén intacto.
 
-      
+Cambio de modelo a menos exigente por limite de creditos
