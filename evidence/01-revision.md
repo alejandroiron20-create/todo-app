@@ -100,3 +100,9 @@ He revisado requirements.md y implementation-plan.md sin crear ni modificar cód
   ──────                                                                                  
   Si quieres, dime cómo prefieres resolver estos puntos (en especial R9 vs R12, códigos 1 
   vs 2, el orden de --sort status y el alcance de Docker) antes de pasar a implementar.   
+
+![alt text](image.png)
+
+El agente creó pyproject.toml, que no estaba en el plan. Sirve para que pytest encuentre el paquete.
+
+Los tests se ejecutaron con Python 3.13, aunque se pide 3.12. Hay que volver a probar con 3.12 en Docker.
