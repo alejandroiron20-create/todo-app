@@ -1,3 +1,8 @@
+# Release 1.0.0
+
+Done by hand (agent quota exhausted): `release/1.0.0` merged into `main`, tag `v1.0.0`, `main` merged back into `develop`. The log below is partial.
+
+```text
 PS C:\Users\user\Documents\GitHub\todo-app> git log --oneline --graph --all
 *   c080a09 (HEAD -> develop, origin/develop) Merge release 1.0.0 back into develop
 |\  
@@ -27,5 +32,4 @@ PS C:\Users\user\Documents\GitHub\todo-app> git log --oneline --graph --all
 * |   c40ffdf Merge branch 'feature/models-validation' into develop
 |\ \  
 | * | f59fae9 (origin/feature/models-validation, feature/models-validation) Implement domain models and valida:
-
-la búsqueda por texto y la v1.1.0. Como el agente no tiene cuota, la hacemos a mano
+```

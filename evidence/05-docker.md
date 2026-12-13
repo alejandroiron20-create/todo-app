@@ -1,3 +1,10 @@
+# Step 5 – Docker and README
+
+Dockerfile, .dockerignore and README.md were written by hand with Claude's help, because the agent's quota ran out.
+
+Result: image built, 163 tests passed on Python 3.12, and a task persisted between two different containers.
+
+```text
 PS C:\Users\user\Documents\GitHub\todo-app> docker build -t todo-app .
 [+] Building 15.9s (12/12) FINISHED                                                      docker:desktop-linux
  => [internal] load build definition from Dockerfile                                                     0.0s
@@ -51,5 +58,4 @@ PS C:\Users\user\Documents\GitHub\todo-app> docker run --rm -v todo-data:/app/da
 PS C:\Users\user\Documents\GitHub\todo-app> docker run --rm -v todo-data:/app/data todo-app list
 ID  STATUS   PRIORITY  DUE  TITLE
 1   pending  medium    -    Prueba Docker
-
-Dockerfile, .dockerignore y README.md hechos a mano con ayuda de Claude por falta de cuota
+```
