@@ -27,6 +27,7 @@ from todo.validation import (
     validate_due_date,
     validate_id,
     validate_priority,
+    validate_search,
     validate_sort,
     validate_status,
     validate_title,
@@ -73,8 +74,10 @@ def filter_tasks(
     status: str | None = None,
     priority: str | None = None,
     due_by: str | None = None,
+    search: str | None = None,
 ) -> list[Task]:
     """Return tasks matching all provided filter criteria (combined with AND)."""
+    needle = search.casefold() if search is not None else None
     return [
         task
         for task in tasks
@@ -83,6 +86,11 @@ def filter_tasks(
         and (
             due_by is None
             or (task.due_date is not None and task.due_date <= due_by)
+        )
+        and (
+            needle is None
+            or needle in task.title.casefold()
+            or needle in task.description.casefold()
         )
     ]
 
@@ -194,6 +202,7 @@ def list_tasks(
     priority: Any = None,
     due_by: Any = None,
     sort_by: Any = None,
+    search: Any = None,
     data_file: str | Path | None = None,
 ) -> list[Task]:
     """Load, filter, and sort tasks without mutating stored data."""
@@ -202,6 +211,7 @@ def list_tasks(
         validate_priority(priority) if priority is not None else None
     )
     validated_due_by = validate_due_by(due_by) if due_by is not None else None
+    validated_search = validate_search(search) if search is not None else None
     validated_sort = (
         validate_sort(sort_by) if sort_by is not None else DEFAULT_SORT
     )
@@ -212,6 +222,7 @@ def list_tasks(
         status=validated_status,
         priority=validated_priority,
         due_by=validated_due_by,
+        search=validated_search,
     )
     return sort_tasks(filtered, validated_sort)
 

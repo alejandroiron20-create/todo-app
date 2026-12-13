@@ -334,3 +334,26 @@ def test_a12_cli_syntax_errors_exit_with_code_2(
     assert res.returncode == 2
     assert res.stdout == ""
     assert "usage:" in res.stderr.lower()
+
+
+def test_a13_search_title_and_description(tmp_path: Path) -> None:
+    data_file = tmp_path / "tasks.json"
+    run_cli("add", "--title", "Study Python", "--priority", "high", data_file=data_file)
+    run_cli("add", "--title", "Buy bread", "--description", "near the PYTHON lab",
+            "--priority", "low", data_file=data_file)
+    run_cli("add", "--title", "Other", data_file=data_file)
+
+    found = run_cli("list", "--search", "python", data_file=data_file).stdout
+    assert "Study Python" in found and "Buy bread" in found
+    assert "Other" not in found
+
+    both = run_cli("list", "--search", "python", "--priority", "low",
+                   data_file=data_file).stdout
+    assert "Buy bread" in both and "Study Python" not in both
+
+    none = run_cli("list", "--search", "zzz", data_file=data_file)
+    assert none.stdout.strip() == "No tasks."
+
+    empty = run_cli("list", "--search", "   ", data_file=data_file)
+    assert empty.returncode == 1
+    assert "search" in empty.stderr

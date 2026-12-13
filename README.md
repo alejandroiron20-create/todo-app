@@ -18,7 +18,7 @@ The volume `todo-data` keeps the tasks after a container is removed.
 - `add --title T [--description D] [--priority low|medium|high] [--due YYYY-MM-DD]`
 - `edit ID [--title T] [--description D] [--priority P] [--due YYYY-MM-DD|none]`
 - `complete ID`
-- `list [--status pending|completed] [--priority P] [--due-by YYYY-MM-DD] [--sort id|priority|due|status]`
+- `list [--status pending|completed] [--priority P] [--due-by YYYY-MM-DD] [--search TEXT] [--sort id|priority|due|status]`
 - `export PATH`
 - `import PATH`
 

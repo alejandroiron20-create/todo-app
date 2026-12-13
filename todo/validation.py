@@ -223,3 +223,11 @@ def validate_store(data: Any) -> TaskStore:
             )
 
     return TaskStore(next_id=next_id, tasks=tasks)
+
+
+def validate_search(value):
+    """Return the trimmed search text or raise if it is empty."""
+    text = value.strip()
+    if not text:
+        raise ValidationError("Invalid search: search text cannot be empty")
+    return text
