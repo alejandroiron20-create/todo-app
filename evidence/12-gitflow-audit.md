@@ -135,7 +135,7 @@ v1.1.0
 49fccdb655604ef12e83a359d811376bf49ae675 refs/tags/v1.0.0
 7a336cd4cb05600dfae4908c4d28e7c0e9408f02 refs/tags/v1.0.0^{}
 a88d2465773aaeab1b96175049616da3b44fc0a4 refs/tags/v1.1.0
-3ef088552fccb65a08bf95359d8e6180c9bdce67 refs/tags/v1.1.0^{}
+3ef088552fccb65a08bf95359d5e6180c9bdce67 refs/tags/v1.1.0^{}
 ```
 
 ### `git log --oneline --graph --all -n 25`
