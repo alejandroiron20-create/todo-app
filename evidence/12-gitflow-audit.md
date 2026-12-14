@@ -2,6 +2,7 @@
 
 **Date:** 2026-12-14  
 **Repository:** `todo-app`  
+**Written by:** `jorgemoorera` with Antigravity on his own account (the quota is per account, so his still worked after `alejandroiron20-create` hit the limit).  
 **Local baseline inspected:** branch `develop` at `d7f4008` (`origin/develop`), local `main` at `e2dcb7a`, remote `origin/main` at `a76d51e`  
 **Purpose:** Audit the actual Git history, branch/tag lifecycle, GitFlow deviations, and authorship boundaries across all project phases for the team report and presentation.
 
