@@ -1,0 +1,284 @@
+Docker verification - 2026-12-14 11:38
+Docker server: 29.10.1 | git: feature/docker-verification @ 7b6ab59
+
+===== BUILD =====
+PS> docker build -t todo-app .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 237B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-slim
+#2 DONE 0.8s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 100B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 498B done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#5 DONE 0.0s
+
+#6 [4/6] COPY pyproject.toml ./
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [5/6] COPY todo ./todo
+#8 CACHED
+
+#9 [3/6] RUN pip install --no-cache-dir pytest==9.2.0
+#9 CACHED
+
+#10 [6/6] COPY tests ./tests
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:d75964b0dd6b4445decc6feead6fc5dfbb7792541857376b136f338f5e5a215d 0.0s done
+#11 exporting config sha256:e261a40829052ecd4a5f9a2ef5f746aff08352a74d480f68e6a4245ca88277e9
+#11 exporting config sha256:e261a40829052ecd4a5f9a2ef5f746aff08352a74d480f68e6a4245ca88277e9 done
+#11 exporting attestation manifest sha256:1f9667e22e076d169500ae0166711e37a077e4fba137c189d1ae42f05d1ed99a 0.1s done
+#11 exporting manifest list sha256:e6b3db8d71cb044ec40cf1030619cf16e1c7fdce8b262d2d39a6cb6b7b7eca0f
+#11 exporting manifest list sha256:e6b3db8d71cb044ec40cf1030619cf16e1c7fdce8b262d2d39a6cb6b7b7eca0f 0.0s done
+#11 naming to docker.io/library/todo-app:latest done
+#11 unpacking to docker.io/library/todo-app:latest 0.0s done
+#11 DONE 0.3s
+[exit code 0]
+--> B1 PASS
+
+===== PYTEST IN DOCKER =====
+PS> docker run --rm --entrypoint pytest todo-app
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /app
+configfile: pyproject.toml
+testpaths: tests
+collected 164 items
+
+tests/test_cli.py ..................                                     [ 10%]
+tests/test_models_validation.py ........................................ [ 35%]
+...................................................................      [ 76%]
+tests/test_service.py .................                                  [ 86%]
+tests/test_storage.py ......................                             [100%]
+
+============================= 164 passed in 4.75s ==============================
+[exit code 0]
+--> T1 PASS
+
+===== A1 create a task =====
+PS> docker run --rm -v todo-verify-main:/app/data todo-app add --title Hand in HPI report --priority high --due 2026-12-31
+1
+[exit code 0]
+PS> docker run --rm -v todo-verify-main:/app/data todo-app list
+ID  STATUS   PRIORITY  DUE         TITLE
+1   pending  high      2026-12-31  Hand in HPI report
+[exit code 0]
+--> A1 PASS
+
+===== A4 edit only the priority =====
+PS> docker run --rm -v todo-verify-main:/app/data todo-app edit 1 --priority low
+Task 1 updated.
+[exit code 0]
+PS> docker run --rm -v todo-verify-main:/app/data todo-app list
+ID  STATUS   PRIORITY  DUE         TITLE
+1   pending  low       2026-12-31  Hand in HPI report
+[exit code 0]
+--> A4 PASS
+
+===== A5 complete twice =====
+PS> docker run --rm -v todo-verify-main:/app/data todo-app complete 1
+Task 1 marked as completed.
+[exit code 0]
+PS> docker run --rm -v todo-verify-main:/app/data todo-app complete 1
+Task 1 was already completed.
+[exit code 0]
+--> A5 PASS
+
+===== A7 missing task =====
+PS> docker run --rm -v todo-verify-main:/app/data todo-app complete 99
+Error: task 99 does not exist
+[exit code 1]
+--> A7 PASS
+
+===== A9 export and import into an empty installation =====
+PS> docker run --rm -v todo-verify-main:/app/data todo-app export data/backup.json
+Exported 1 task(s) to data/backup.json.
+[exit code 0]
+PS> docker run --rm -v todo-verify-main:/app/data --entrypoint python todo-app -c "import os; os.remove('/app/data/tasks.json'); print('tasks.json removed')"
+tasks.json removed
+PS> docker run --rm -v todo-verify-main:/app/data todo-app list
+No tasks.
+[exit code 0]
+PS> docker run --rm -v todo-verify-main:/app/data todo-app import data/backup.json
+Imported: 1, Rejected: 0.
+[exit code 0]
+PS> docker run --rm -v todo-verify-main:/app/data todo-app list
+ID  STATUS     PRIORITY  DUE         TITLE
+1   completed  low       2026-12-31  Hand in HPI report
+[exit code 0]
+--> A9 PASS
+
+===== A2 empty title =====
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app add --title=
+Invalid title: title is required
+[exit code 1]
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app list
+No tasks.
+[exit code 0]
+--> A2 PASS
+
+===== A3 impossible date =====
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app add --title Test --due 2026-02-30
+Invalid due_date: '2026-02-30' is not a valid calendar date
+[exit code 1]
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app list
+No tasks.
+[exit code 0]
+--> A3 PASS
+
+===== A12 missing --title =====
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app add
+usage: python -m todo add [-h] --title TITLE [--description DESCRIPTION]
+                          [--priority PRIORITY] [--due DUE]
+python -m todo add: error: the following arguments are required: --title
+[exit code 2]
+--> A12 PASS
+
+===== A6 filter and sort =====
+PS> docker run --rm -v todo-verify-sort:/app/data todo-app add --title Task one --priority high
+1
+[exit code 0]
+PS> docker run --rm -v todo-verify-sort:/app/data todo-app add --title Task two --priority low --due 2026-01-10
+2
+[exit code 0]
+PS> docker run --rm -v todo-verify-sort:/app/data todo-app add --title Task three --priority high --due 2026-01-05
+3
+[exit code 0]
+PS> docker run --rm -v todo-verify-sort:/app/data todo-app list --priority high --sort due
+ID  STATUS   PRIORITY  DUE         TITLE
+3   pending  high      2026-01-05  Task three
+1   pending  high      -           Task one
+[exit code 0]
+--> A6 PASS
+
+===== A10 partial import =====
+PS> docker run --rm -v todo-verify-import:/app/data --entrypoint python todo-app -c "import json; json.dump([{'title':'Read chapter 1'},{'title':'Bad record','priority':'urgent'},{'title':'Revise notes'}], open('/app/data/three.json','w')); print('three.json written')"
+three.json written
+PS> docker run --rm -v todo-verify-import:/app/data todo-app import data/three.json
+Imported: 2, Rejected: 1.
+Record 2: Invalid priority: must be one of low, medium, high
+[exit code 0]
+--> A10 PASS
+
+===== A11 damaged data file =====
+PS> docker run --rm -v todo-verify-damaged:/app/data --entrypoint python todo-app -c "open('/app/data/tasks.json','w').write('this is not json'); print('tasks.json damaged')"
+tasks.json damaged
+PS> docker run --rm -v todo-verify-damaged:/app/data --entrypoint python todo-app -c "import hashlib; print(hashlib.sha256(open('/app/data/tasks.json','rb').read()).hexdigest())"
+5d2f9a2d1fed2742c527f2ebe668b6c98ab1fba3caf8d4148f81716493b1e72d
+PS> docker run --rm -v todo-verify-damaged:/app/data todo-app list
+Invalid data file 'data/tasks.json': not valid JSON
+[exit code 1]
+PS> docker run --rm -v todo-verify-damaged:/app/data --entrypoint python todo-app -c "import hashlib; print(hashlib.sha256(open('/app/data/tasks.json','rb').read()).hexdigest())"
+5d2f9a2d1fed2742c527f2ebe668b6c98ab1fba3caf8d4148f81716493b1e72d
+--> A11 PASS
+
+===== A13 text search =====
+PS> docker run --rm -v todo-verify-search:/app/data todo-app add --title Study Python
+1
+[exit code 0]
+PS> docker run --rm -v todo-verify-search:/app/data todo-app add --title Buy bread
+2
+[exit code 0]
+PS> docker run --rm -v todo-verify-search:/app/data todo-app list --search python
+ID  STATUS   PRIORITY  DUE  TITLE
+1   pending  medium    -    Study Python
+[exit code 0]
+--> A13 PASS
+
+===== A8/D1 persistence: remove the container, create another one =====
+PS> docker run --name todo-verify-a -v todo-verify-persist:/app/data todo-app add --title "Persistence check"
+1
+PS> docker rm todo-verify-a
+todo-verify-a
+PS> docker ps -a --filter name=todo-verify-a
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+PS> docker run --name todo-verify-b -v todo-verify-persist:/app/data todo-app list
+ID  STATUS   PRIORITY  DUE  TITLE
+1   pending  medium    -    Persistence check
+--> D1 PASS
+
+===== D2 TODO_DATA_FILE inside Docker =====
+PS> docker run --rm -e TODO_DATA_FILE=/app/data/custom.json -v todo-verify-envfile:/app/data todo-app add --title Custom file task
+1
+[exit code 0]
+PS> docker run --rm -v todo-verify-envfile:/app/data --entrypoint python todo-app -c "import os; print(sorted(os.listdir('/app/data')))"
+['custom.json']
+PS> docker run --rm -e TODO_DATA_FILE=/app/data/custom.json -v todo-verify-envfile:/app/data todo-app list
+ID  STATUS   PRIORITY  DUE  TITLE
+1   pending  medium    -    Custom file task
+[exit code 0]
+PS> docker run --rm -v todo-verify-envfile:/app/data todo-app list
+No tasks.
+[exit code 0]
+--> D2 PASS
+
+===== D3 import a JSON file from the host (bind mount) =====
+PS> docker run --rm -v C:\Users\Jorge\AppData\Local\Temp\todo-verify-import:/import -v todo-verify-host:/app/data todo-app import /import/tasks-from-host.json
+Imported: 1, Rejected: 0.
+[exit code 0]
+PS> docker run --rm -v todo-verify-host:/app/data todo-app list
+ID  STATUS   PRIORITY  DUE  TITLE
+1   pending  high      -    Imported from Windows
+[exit code 0]
+--> D3 PASS
+
+===== D4 default command =====
+PS> docker run --rm todo-app
+usage: python -m todo [-h] {add,edit,complete,list,export,import} ...
+
+Manage tasks, deadlines, and priorities from the terminal.
+
+positional arguments:
+  {add,edit,complete,list,export,import}
+    add                 Create a new task.
+    edit                Edit an existing task.
+    complete            Mark a task as completed.
+    list                List tasks.
+    export              Export tasks to a JSON file.
+    import              Import tasks from a JSON file.
+
+options:
+  -h, --help            show this help message and exit
+[exit code 0]
+--> D4 PASS
+
+===== D5 exit codes reach the host =====
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app list
+No tasks.
+[exit code 0]
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app complete 99
+Error: task 99 does not exist
+[exit code 1]
+PS> docker run --rm -v todo-verify-empty:/app/data todo-app wrong-command
+usage: python -m todo [-h] {add,edit,complete,list,export,import} ...
+python -m todo: error: argument command: invalid choice: 'wrong-command' (choose from add, edit, complete, list, export, import)
+[exit code 2]
+--> D5 PASS
+
+===== CLEAN UP =====
+removed volume todo-verify-main
+removed volume todo-verify-empty
+removed volume todo-verify-sort
+removed volume todo-verify-import
+removed volume todo-verify-damaged
+removed volume todo-verify-search
+removed volume todo-verify-persist
+removed volume todo-verify-envfile
+removed volume todo-verify-host

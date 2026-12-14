@@ -28,4 +28,6 @@ The agent did not write the Dockerfile or the README because its quota ran out (
 - In PowerShell `--title ""` loses the quotes (see `04-cli.md`), so for A2 I used `--title=`.
 
 ## Result
+In the first run the script itself had a bug: the A13 check crashed because PowerShell turns a list with only one row into a plain text, so A13 was missing from the summary (18 checks instead of 19). I fixed the script and ran it again.
+
 The results are in `10-docker-verification.md` and the full output is in `10-docker-verification-log.txt`.

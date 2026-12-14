@@ -50,7 +50,7 @@ function New-Vol([string]$name) {
 # Runs the app in a fresh container: docker run --rm [extra] -v vol:/app/data todo-app <args>
 function Todo([string]$vol, [string[]]$appArgs, [string[]]$extra = @()) {
     Log ("PS> docker run --rm " + (($extra + @('-v', "${vol}:/app/data", $Image) + $appArgs) -join ' '))
-    $out = & docker run --rm @extra -v "${vol}:/app/data" $Image @appArgs 2>&1 | ForEach-Object { "$_" }
+    $out = & docker run --rm @extra -v "${vol}:/app/data" $Image @appArgs 2>&1 | ForEach-Object { Out-Line $_ }
     $code = $LASTEXITCODE
     foreach ($line in $out) { Log $line }
     Log "[exit code $code]"
@@ -60,9 +60,15 @@ function Todo([string]$vol, [string[]]$appArgs, [string[]]$extra = @()) {
 # Runs a small Python snippet in the same image, to prepare or inspect files in the volume.
 function Py([string]$vol, [string]$code) {
     Log "PS> docker run --rm -v ${vol}:/app/data --entrypoint python $Image -c `"$code`""
-    $out = & docker run --rm -v "${vol}:/app/data" --entrypoint python $Image -c $code 2>&1 | ForEach-Object { "$_" }
+    $out = & docker run --rm -v "${vol}:/app/data" --entrypoint python $Image -c $code 2>&1 | ForEach-Object { Out-Line $_ }
     foreach ($line in $out) { Log $line }
     return ($out -join "`n").Trim()
+}
+
+# Native stderr lines arrive as ErrorRecords in Windows PowerShell; keep only their text.
+function Out-Line($item) {
+    if ($item -is [System.Management.Automation.ErrorRecord]) { return "$($item.TargetObject)" }
+    return "$item"
 }
 
 function Rows([string]$text) {
@@ -86,7 +92,7 @@ Log "Docker server: $dockerVersion | git: $branch @ $commit"
 # 1. Build
 Section 'BUILD'
 Log "PS> docker build -t $Image ."
-$out = & docker build -t $Image . 2>&1 | ForEach-Object { "$_" }
+$out = & docker build -t $Image . 2>&1 | ForEach-Object { Out-Line $_ }
 $code = $LASTEXITCODE
 foreach ($line in $out) { Log $line }
 Log "[exit code $code]"
@@ -96,7 +102,7 @@ if ($code -ne 0) { Log 'Build failed, stopping.'; exit 1 }
 # 2. Tests inside Docker
 Section 'PYTEST IN DOCKER'
 Log "PS> docker run --rm --entrypoint pytest $Image"
-$out = & docker run --rm --entrypoint pytest $Image 2>&1 | ForEach-Object { "$_" }
+$out = & docker run --rm --entrypoint pytest $Image 2>&1 | ForEach-Object { Out-Line $_ }
 $code = $LASTEXITCODE
 foreach ($line in $out) { Log $line }
 Log "[exit code $code]"
@@ -157,7 +163,7 @@ Todo $v6 @('add', '--title', 'Task one', '--priority', 'high') | Out-Null
 Todo $v6 @('add', '--title', 'Task two', '--priority', 'low', '--due', '2026-01-10') | Out-Null
 Todo $v6 @('add', '--title', 'Task three', '--priority', 'high', '--due', '2026-01-05') | Out-Null
 $l = Todo $v6 @('list', '--priority', 'high', '--sort', 'due')
-$rows = Rows $l.Out
+$rows = @(Rows $l.Out)
 Record 'A6' 'list --priority high --sort due shows task 3 and then task 1' (($rows.Count -eq 2) -and ($rows[0] -match '^3\s') -and ($rows[1] -match '^1\s'))
 
 Section 'A10 partial import'
@@ -180,7 +186,7 @@ $v13 = New-Vol 'search'
 Todo $v13 @('add', '--title', 'Study Python') | Out-Null
 Todo $v13 @('add', '--title', 'Buy bread') | Out-Null
 $l = Todo $v13 @('list', '--search', 'python')
-$rows = Rows $l.Out
+$rows = @(Rows $l.Out)
 Record 'A13' 'list --search python shows Study Python and hides Buy bread' (($rows.Count -eq 1) -and $rows[0].Contains('Study Python'))
 
 # 4. Docker-specific checks
@@ -188,14 +194,14 @@ Section 'A8/D1 persistence: remove the container, create another one'
 $vp = New-Vol 'persist'
 & docker rm -f todo-verify-a todo-verify-b 2>&1 | Out-Null
 Log "PS> docker run --name todo-verify-a -v ${vp}:/app/data $Image add --title `"Persistence check`""
-$out = & docker run --name todo-verify-a -v "${vp}:/app/data" $Image add --title 'Persistence check' 2>&1 | ForEach-Object { "$_" }
+$out = & docker run --name todo-verify-a -v "${vp}:/app/data" $Image add --title 'Persistence check' 2>&1 | ForEach-Object { Out-Line $_ }
 foreach ($line in $out) { Log $line }
 Log 'PS> docker rm todo-verify-a'
 & docker rm todo-verify-a 2>&1 | ForEach-Object { Log "$_" }
 Log 'PS> docker ps -a --filter name=todo-verify-a'
 & docker ps -a --filter name=todo-verify-a 2>&1 | ForEach-Object { Log "$_" }
 Log "PS> docker run --name todo-verify-b -v ${vp}:/app/data $Image list"
-$out = & docker run --name todo-verify-b -v "${vp}:/app/data" $Image list 2>&1 | ForEach-Object { "$_" }
+$out = & docker run --name todo-verify-b -v "${vp}:/app/data" $Image list 2>&1 | ForEach-Object { Out-Line $_ }
 foreach ($line in $out) { Log $line }
 & docker rm todo-verify-b 2>&1 | Out-Null
 Record 'D1' 'task created in container A is listed by a new container B after A is deleted (volume)' ((($out -join "`n").Contains('Persistence check')))
@@ -219,7 +225,7 @@ Record 'D3' 'a file on the Windows host can be imported with -v <folder>:/import
 
 Section 'D4 default command'
 Log "PS> docker run --rm $Image"
-$out = & docker run --rm $Image 2>&1 | ForEach-Object { "$_" }
+$out = & docker run --rm $Image 2>&1 | ForEach-Object { Out-Line $_ }
 $code = $LASTEXITCODE
 foreach ($line in $out) { Log $line }
 Log "[exit code $code]"
