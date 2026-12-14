@@ -13,6 +13,11 @@
    "Resets in 167h2m2s."
    Error ID: 433034bf-1514-4d79-bb0a-53eaa768f2cc-299
 
+## Agent setup
+- The model setting in Antigravity was Auto, so the agent chose the model itself. We did not record which model it used in steps 1-4.
+- We wrote the prompts with Claude's help, and Antigravity ran them.
+- The quota is per account: it blocked `alejandroiron20-create`, but other members' accounts still worked. Evidence 12 was made later with Antigravity from `jorgemoorera`'s account.
+
 ## How we solved it
 - We pushed `develop` and `feature/cli` by hand.
 - Step 5, both releases and the text search were done by hand, with Claude's help.
