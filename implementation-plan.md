@@ -58,6 +58,11 @@ This plan implements the specification in `requirements.md` using Python 3.12, `
 - **Work**: Create `Dockerfile` and update `README.md` (usage, `pytest`, Docker run with `TODO_DATA_FILE` volume). Verify full `pytest` suite passes cleanly and ensure file paths (`TODO_DATA_FILE` / `data/tasks.json`) work cleanly inside a container.
 - **Verification**: Run `pytest`, smoke-check CLI commands from the project root, and verify Docker build/run.
 
+### Step 6 (added later): Text search (extra requirement)
+- **Covers**: R13 and acceptance example A13.
+- **Work**: Add `list --search TEXT` on its own branch, `feature/search`. `validation.py` checks the text (an empty text is an error, exit code `1`), `service.py` keeps the tasks whose title or description contains it, ignoring case, combined with the other filters with AND, and `cli.py` adds the option. Done by hand after the agent's quota ran out (see `evidence/06-quota-limit.md` and `evidence/08-search.md`).
+- **Verification**: New CLI test (164 tests in total), A13 run by hand and in Docker, released in `v1.1.0`.
+
 ## 4. SOLID Principles and Course Design Rationale
 
 This CLI tool is small, so design choices stay lightweight and proportional to avoid over-engineering.

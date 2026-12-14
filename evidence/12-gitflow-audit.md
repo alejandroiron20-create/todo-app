@@ -77,7 +77,7 @@ The project followed standard GitFlow closely for core development and releases 
 6. **Unmerged / retained remote branches and minor template leftovers:**
    - Remote branches `origin/feature/*` (9 branches) and `origin/release/*` (2 branches) were kept on `origin` for audit traceability rather than deleted after merge.
    - On `origin/main`, `evidence/11-independent-acceptance-checks.md` still retains `[[FILL: ...]]` wrapper markers around the recorded values (`[[FILL: Docker version 29.10.1, build c48360f]]`, `[[FILL:164 passed in 3.29s]]`, `[[FILL: 2]]`).
-   - Local working tree on `develop` also contains an unrelated untracked file (`"ersjorgeDownloadsto-do listtodo-app\357\200\242"`), left untouched and unstaged.
+   - *Update (14 Dec):* these markers and the `v1.1.0` hash in this file were fixed later in PR #3 (`40cc151`) and reached `main` with PR #4 (`ac3a7e4`).
 
 ---
 
